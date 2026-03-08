@@ -3,15 +3,15 @@ export const runtime = 'nodejs'
 import { getAgent } from '@/lib/agents'
 import { validateChatMessages } from '@/lib/validation'
 import { hasImageContent, extractImageAttachments, buildTextPrompt, sendViaOpenClaw } from '@/lib/anthropic'
+import { requireEnv } from '@/lib/env'
 import OpenAI from 'openai'
 
-// Route through the OpenClaw gateway — no separate API key needed
-const openai = new OpenAI({
-  baseURL: 'http://localhost:18789/v1',
-  apiKey: process.env.OPENCLAW_GATEWAY_TOKEN,
-})
-
-const GATEWAY_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN || ''
+function getOpenClawClient() {
+  return new OpenAI({
+    baseURL: 'http://localhost:18789/v1',
+    apiKey: requireEnv('OPENCLAW_GATEWAY_TOKEN'),
+  })
+}
 
 export async function POST(
   request: Request,
@@ -59,13 +59,14 @@ export async function POST(
   // should not force all future messages through this path.
   const lastUserMsg = [...messages].reverse().find(m => m.role === 'user')
   const latestHasImages = lastUserMsg ? hasImageContent([lastUserMsg]) : false
+  const gatewayToken = process.env.OPENCLAW_GATEWAY_TOKEN || ''
 
-  if (latestHasImages && GATEWAY_TOKEN) {
+  if (latestHasImages && gatewayToken) {
     const attachments = extractImageAttachments([lastUserMsg!])
     const textPrompt = buildTextPrompt(systemPrompt, messages)
 
     const response = await sendViaOpenClaw({
-      gatewayToken: GATEWAY_TOKEN,
+      gatewayToken,
       message: textPrompt,
       attachments,
     })
@@ -91,6 +92,7 @@ export async function POST(
   }
 
   try {
+    const openai = getOpenClawClient()
     const stream = await openai.chat.completions.create({
       model: 'claude-sonnet-4-6',
       stream: true,
