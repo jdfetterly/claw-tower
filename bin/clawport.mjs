@@ -74,6 +74,7 @@ const dim = (s) => `\x1b[2m${s}\x1b[0m`
 const bold = (s) => `\x1b[1m${s}\x1b[0m`
 
 const extraArgs = process.argv.slice(3)
+const DEFAULT_HOST = process.env.CLAWPORT_HOST || '127.0.0.1'
 
 function run(cmd, args = []) {
   const child = spawn(cmd, args, {
@@ -156,9 +157,15 @@ function portArgs() {
   return []
 }
 
+function hostArgs() {
+  const hasHost = extraArgs.some((a) => a === '--hostname' || a.startsWith('--hostname=') || a === '-H')
+  if (hasHost) return []
+  return ['--hostname', DEFAULT_HOST]
+}
+
 function cmdDev() {
   console.log(`\n  ${bold('Starting ClawPort dev server...')}\n`)
-  run(NEXT_BIN, ['dev', ...portArgs(), ...extraArgs])
+  run(NEXT_BIN, ['dev', ...hostArgs(), ...portArgs(), ...extraArgs])
 }
 
 function cmdStart() {
@@ -170,7 +177,7 @@ function cmdStart() {
   })
   build.on('close', (code) => {
     if (code !== 0) process.exit(code)
-    run(NEXT_BIN, ['start', ...portArgs(), ...extraArgs])
+    run(NEXT_BIN, ['start', ...hostArgs(), ...portArgs(), ...extraArgs])
   })
 }
 

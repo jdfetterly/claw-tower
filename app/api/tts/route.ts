@@ -1,14 +1,18 @@
 export const runtime = 'nodejs'
 
+import { requireEnv } from '@/lib/env'
 import OpenAI from 'openai'
 
-const openai = new OpenAI({
-  baseURL: 'http://localhost:18789/v1',
-  apiKey: process.env.OPENCLAW_GATEWAY_TOKEN,
-})
+function getOpenClawClient() {
+  return new OpenAI({
+    baseURL: 'http://localhost:18789/v1',
+    apiKey: requireEnv('OPENCLAW_GATEWAY_TOKEN'),
+  })
+}
 
 export async function POST(request: Request) {
   try {
+    const openai = getOpenClawClient()
     const { text, voice } = await request.json()
 
     if (!text || typeof text !== 'string') {

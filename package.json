@@ -5,10 +5,10 @@
   "homepage": "https://clawport.dev",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JohnRiceML/clawport-ui.git"
+    "url": "https://github.com/jdfetterly/claw-tower.git"
   },
   "bugs": {
-    "url": "https://github.com/JohnRiceML/clawport-ui/issues"
+    "url": "https://github.com/jdfetterly/claw-tower/issues"
   },
   "keywords": [
     "openclaw",

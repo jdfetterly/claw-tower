@@ -1,12 +1,15 @@
 export const runtime = 'nodejs'
 
 import { getAgent } from '@/lib/agents'
+import { requireEnv } from '@/lib/env'
 import OpenAI from 'openai'
 
-const openai = new OpenAI({
-  baseURL: 'http://localhost:18789/v1',
-  apiKey: process.env.OPENCLAW_GATEWAY_TOKEN,
-})
+function getOpenClawClient() {
+  return new OpenAI({
+    baseURL: 'http://localhost:18789/v1',
+    apiKey: requireEnv('OPENCLAW_GATEWAY_TOKEN'),
+  })
+}
 
 const MAX_TITLE = 500
 const MAX_DESC = 5000
@@ -88,6 +91,7 @@ Help the user with this ticket. Stay in character as ${agent.name}, ${agent.titl
     : ticketContext
 
   try {
+    const openai = getOpenClawClient()
     const stream = await openai.chat.completions.create({
       model: 'claude-sonnet-4-6',
       stream: true,

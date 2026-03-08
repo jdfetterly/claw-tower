@@ -287,9 +287,38 @@ describe('parseMedia', () => {
 
 // --- loadConversations / saveConversations (localStorage) ---
 
+type StorageLike = {
+  getItem: (key: string) => string | null
+  setItem: (key: string, value: string) => void
+  removeItem: (key: string) => void
+  clear: () => void
+}
+
+function createStorageMock(): StorageLike {
+  const data = new Map<string, string>()
+  return {
+    getItem(key) {
+      return data.has(key) ? data.get(key)! : null
+    },
+    setItem(key, value) {
+      data.set(key, value)
+    },
+    removeItem(key) {
+      data.delete(key)
+    },
+    clear() {
+      data.clear()
+    },
+  }
+}
+
+beforeEach(() => {
+  vi.stubGlobal('window', {})
+  vi.stubGlobal('localStorage', createStorageMock())
+})
+
 describe('loadConversations', () => {
   beforeEach(() => {
-    // jsdom provides localStorage
     localStorage.clear()
   })
 

@@ -69,8 +69,8 @@ Open [http://localhost:3000](http://localhost:3000). The onboarding wizard walks
 <summary><strong>Install from source instead</strong></summary>
 
 ```bash
-git clone https://github.com/JohnRiceML/clawport-ui.git
-cd clawport-ui
+git clone https://github.com/jdfetterly/claw-tower.git
+cd claw-tower
 npm install
 npm run setup
 npm run dev
@@ -165,6 +165,17 @@ clawport setup    # Auto-detect OpenClaw config, write .env.local
 clawport status   # Check gateway reachability and config
 clawport help     # Show usage
 ```
+
+## Operator Governance
+
+This fork is operated as `jdfetterly/claw-tower` with `JohnRiceML/clawport-ui` retained as read-only `upstream`.
+
+- Agent contributions are branch-and-PR only.
+- `openclaw-mini` must never merge to `main`.
+- Human merge authority remains with `jdfetterly`.
+- Loopback bind is the default runtime posture. Keep external access Tailnet-only by tunneling or explicitly allowlisting Tailnet origins.
+
+Repo-local governance files live in `.github/workflows/`, `.github/pull_request_template.md`, and `tools/open_pr.py`.
 
 ---
 
